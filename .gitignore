@@ -1,0 +1,65 @@
+# Dependencies / builds
+node_modules/
+dist/
+build/
+coverage/
+.storybook-static/
+.turbo/
+.next/
+.vite/
+*.tsbuildinfo
+
+# Environment files (never commit real secrets)
+.env
+.env.*
+.env.local
+.env.*.local
+!.env.example
+!.env.test.example
+apps/api/.env
+apps/web/.env
+
+# OS / editor noise
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/settings.json
+.vscode/*.local.json
+
+# Logs
+pnpm-debug.log*
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+lerna-debug.log*
+
+# Local databases / backups / dumps
+prisma/dev.db
+prisma/dev.db-journal
+*.sqlite
+*.sqlite3
+*.dump
+*.sql.gz
+*.bak
+
+# Private keys / certificates (never commit)
+*.pem
+*.key
+*.p12
+*.pfx
+*.p8
+*.crt
+*.cer
+*.der
+*.jks
+*.keystore
+id_rsa
+id_rsa.*
+id_ed25519
+id_ed25519.*
+
+# Playwright
+playwright-report/
+test-results/
+blob-report/
+playwright/.cache/

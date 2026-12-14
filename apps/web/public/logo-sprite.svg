@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" style="position:absolute;width:0;height:0;overflow:hidden">
+  <defs>
+    <linearGradient id="lmBezel" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F6F8FA"/><stop offset=".5" stop-color="#9AA4AF"/><stop offset="1" stop-color="#E4E8EC"/></linearGradient>
+    <linearGradient id="lmFace" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2B3139"/><stop offset="1" stop-color="#0E1216"/></linearGradient>
+  </defs>
+  <symbol id="lm-badge" viewBox="0 0 64 64">
+    <path d="M19 3.5h26L60.5 19v26L45 60.5H19L3.5 45V19z" fill="url(#lmBezel)" stroke="#6B7480" stroke-width=".8" stroke-linejoin="round"/>
+    <path d="M21 8.5h22L55.5 21v22L43 55.5H21L8.5 43V21z" fill="url(#lmFace)" stroke="#06090C" stroke-width=".8" stroke-linejoin="round"/>
+    <g stroke-linecap="round" stroke-width="2.2"><path d="M32 13.5v4.5" stroke="#3DD6C0"/><path d="M32 46v4.5M13.5 32H18M46 32h4.5" stroke="#C9D0D8"/></g>
+    <g stroke-linecap="round"><path d="M23 23l18 18M41 23L23 41" stroke="#EEF1F4" stroke-width="4.4"/><path d="M23 23l18 18M41 23L23 41" stroke="#8E98A3" stroke-width=".9"/></g>
+  </symbol>
+</svg>

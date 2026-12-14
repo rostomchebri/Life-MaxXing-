@@ -1,0 +1,121 @@
+name: CI
+
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+
+jobs:
+  build-test-lint:
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: life_maxxing_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d life_maxxing_test"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    env:
+      DATABASE_URL: postgresql://postgres:postgres@localhost:5432/life_maxxing_test?schema=public
+      TEST_DATABASE_URL: postgresql://postgres:postgres@localhost:5432/life_maxxing_test?schema=public
+      SESSION_SECRET: ci-only-session-secret-change-me-123
+      WEB_ORIGIN: http://localhost:5173
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 11.19.0
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: "pnpm"
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Generate Prisma Client
+        run: pnpm --filter @life-maxxing/api prisma:generate
+
+      - name: Apply database migrations
+        run: pnpm --filter @life-maxxing/api exec prisma migrate deploy
+
+      - name: Lint
+        run: pnpm lint
+
+      - name: Typecheck
+        run: pnpm typecheck
+
+      - name: Test
+        run: pnpm test
+
+      - name: Build
+        run: pnpm build
+
+      - name: Verify compiled API starts
+        run: |
+          PORT=3098 pnpm --filter @life-maxxing/api start > /tmp/life-maxxing-api.log 2>&1 &
+          API_PID=$!
+          for i in $(seq 1 20); do
+            if curl -fsS http://localhost:3098/health > /dev/null 2>&1; then
+              break
+            fi
+            sleep 0.5
+          done
+          STATUS=$(curl -sS -o /dev/null -w '%{http_code}' http://localhost:3098/health)
+          kill "$API_PID" 2>/dev/null || true
+          wait "$API_PID" 2>/dev/null || true
+          if [ "$STATUS" != "200" ]; then
+            cat /tmp/life-maxxing-api.log
+            exit 1
+          fi
+
+      - name: Install Playwright browser
+        run: pnpm exec playwright install --with-deps chromium
+
+      - name: Start API for E2E tests
+        run: |
+          PORT=3000 pnpm --filter @life-maxxing/api start > /tmp/life-maxxing-e2e-api.log 2>&1 &
+          for i in $(seq 1 40); do
+            if curl -fsS http://localhost:3000/health > /dev/null 2>&1; then
+              break
+            fi
+            sleep 0.5
+          done
+          if ! curl -fsS http://localhost:3000/health; then
+            cat /tmp/life-maxxing-e2e-api.log
+            exit 1
+          fi
+
+      - name: Start web for E2E tests
+        run: |
+          cd apps/web
+          pnpm exec vite --port 5173 --strictPort > /tmp/life-maxxing-e2e-web.log 2>&1 &
+          cd ..
+          for i in $(seq 1 40); do
+            if curl -fsS http://localhost:5173/ > /dev/null 2>&1; then
+              break
+            fi
+            sleep 0.5
+          done
+          if ! curl -fsS http://localhost:5173/ > /dev/null; then
+            cat /tmp/life-maxxing-e2e-web.log
+            exit 1
+          fi
+
+      - name: E2E tests
+        run: pnpm test:e2e

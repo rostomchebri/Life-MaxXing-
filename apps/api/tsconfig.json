@@ -1,0 +1,10 @@
+{
+  "extends": "@life-maxxing/config/tsconfig/node",
+  "compilerOptions": {
+    "rootDir": ".",
+    "outDir": "dist",
+    "module": "ESNext",
+    "moduleResolution": "Bundler"
+  },
+  "include": ["src", "prisma", "scripts"]
+}

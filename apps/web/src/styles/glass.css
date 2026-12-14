@@ -1,0 +1,252 @@
+/* Liquid Glass component layer. These classes style the reusable primitives in
+   components/glass.tsx. Blur is used sparingly: a surface that already sits on a
+   blurred parent uses the flat variant so we never stack more than a few layers. */
+
+/* ---------- Base surface ---------- */
+
+.glass-surface {
+  position: relative;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  background: linear-gradient(150deg, var(--glass-2), var(--glass) 42%, rgba(255, 255, 255, 0.02));
+  -webkit-backdrop-filter: blur(22px) saturate(1.4);
+  backdrop-filter: blur(22px) saturate(1.4);
+  box-shadow:
+    inset 0 1px 0 var(--hi),
+    inset 0 -1px 0 var(--inset-bottom),
+    var(--shadow);
+}
+
+@supports not ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
+  .glass-surface {
+    background: var(--glass-fallback);
+  }
+}
+
+/* Card-shaped surface. `ui-card` supplies padding/radius; this adds the glass
+   face without a second blur layer. */
+.glass-card {
+  position: relative;
+}
+
+.glass-card::before {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(150deg, rgba(255, 255, 255, 0.05), transparent 60%);
+  content: "";
+  pointer-events: none;
+}
+
+:root[data-theme="light"] .glass-card::before {
+  background: linear-gradient(150deg, rgba(255, 255, 255, 0.5), transparent 60%);
+}
+
+/* ---------- Buttons ---------- */
+
+.glass-button {
+  position: relative;
+  isolation: isolate;
+}
+
+.glass-spinner {
+  display: inline-block;
+  flex: 0 0 14px;
+  width: 14px;
+  height: 14px;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: glass-spin 700ms linear infinite;
+}
+
+@keyframes glass-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* ---------- Icon buttons ---------- */
+
+.glass-icon-button {
+  position: relative;
+  display: inline-grid;
+  flex: 0 0 auto;
+  width: 40px;
+  height: 40px;
+  place-items: center;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--glass);
+  color: var(--text);
+  cursor: pointer;
+  transition:
+    background var(--duration-subtle) var(--ease-subtle),
+    border-color var(--duration-subtle) var(--ease-subtle),
+    transform var(--duration-subtle) var(--ease-subtle),
+    box-shadow var(--duration-subtle) var(--ease-subtle);
+}
+
+.glass-icon-button svg {
+  width: 18px;
+  height: 18px;
+}
+
+.glass-icon-button:hover:not(:disabled) {
+  border-color: var(--hi);
+  background: var(--glass-2);
+  transform: translateY(-1px);
+}
+
+.glass-icon-button:active:not(:disabled) {
+  transform: translateY(0) scale(0.96);
+}
+
+.glass-icon-button[aria-pressed="true"],
+.glass-icon-button[aria-expanded="true"] {
+  border-color: var(--line);
+  background: linear-gradient(150deg, var(--active-from), var(--active-to));
+  box-shadow: inset 0 1px 0 var(--hi);
+}
+
+.glass-icon-button:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+/* Tooltip for icon-only controls, shown on hover and keyboard focus. */
+.glass-icon-button::after {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 50%;
+  z-index: 45;
+  content: attr(data-tooltip);
+  padding: 6px 9px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: var(--glass-fallback);
+  box-shadow: var(--shadow-soft);
+  color: var(--text);
+  font-family: var(--font-sans);
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1;
+  opacity: 0;
+  pointer-events: none;
+  transform: translate(-50%, -4px);
+  transition:
+    opacity var(--duration-subtle) var(--ease-subtle),
+    transform var(--duration-subtle) var(--ease-subtle);
+  visibility: hidden;
+  white-space: nowrap;
+}
+
+.glass-icon-button:hover::after,
+.glass-icon-button:focus-visible::after {
+  opacity: 1;
+  transform: translate(-50%, 0);
+  visibility: visible;
+}
+
+/* ---------- Popover ---------- */
+
+.glass-popover-root {
+  position: relative;
+  display: inline-flex;
+}
+
+.glass-popover {
+  position: absolute;
+  top: calc(100% + 10px);
+  right: 0;
+  z-index: 46;
+  min-width: 220px;
+  padding: 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-control);
+  background: var(--glass-fallback);
+  box-shadow: var(--shadow);
+  animation: glass-pop var(--duration-subtle) var(--ease-subtle);
+}
+
+.glass-popover--start {
+  right: auto;
+  left: 0;
+}
+
+@keyframes glass-pop {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+}
+
+.glass-popover__label {
+  margin: 4px 8px 10px;
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  line-height: 1;
+  text-transform: uppercase;
+}
+
+.glass-popover__option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  min-height: 38px;
+  padding: 0 12px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--text);
+  font-family: var(--font-sans);
+  font-size: 14px;
+  text-align: left;
+  cursor: pointer;
+  transition: background var(--duration-subtle) var(--ease-subtle);
+}
+
+.glass-popover__option:hover {
+  background: var(--glass);
+}
+
+.glass-popover__option[aria-checked="true"] {
+  border-color: var(--line);
+  background: linear-gradient(150deg, var(--active-from), var(--active-to));
+}
+
+.glass-popover__check {
+  color: var(--text);
+  font-size: 14px;
+}
+
+/* ---------- Modal ---------- */
+
+.glass-modal {
+  max-height: min(90dvh, 720px);
+  overflow-y: auto;
+}
+
+/* ---------- Navigation ---------- */
+
+.glass-navigation {
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  background: linear-gradient(150deg, var(--glass-2), var(--glass) 45%);
+  -webkit-backdrop-filter: blur(22px) saturate(1.4);
+  backdrop-filter: blur(22px) saturate(1.4);
+  box-shadow:
+    inset 0 1px 0 var(--hi),
+    var(--shadow);
+}
+
+@supports not ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
+  .glass-navigation {
+    background: var(--glass-fallback);
+  }
+}

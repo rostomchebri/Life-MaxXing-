@@ -1,0 +1,19 @@
+$ pnpm -r build
+Scope: 5 of 6 workspace projects
+packages/shared build$ node -e "import('node:fs').then((fs) => fs.rmSync('dist', { recursive: true, force: true }))" && tsc -p tsconfig.build.json
+packages/ui build$ tsc -p tsconfig.json --noEmit
+packages/shared build: Done
+packages/ui build: Done
+apps/api build$ node -e "import('node:fs').then((fs) => fs.rmSync('dist', { recursive: true, force: true }))" && tsc -p tsconfig.build.json
+apps/web build$ tsc -p tsconfig.json --noEmit && vite build
+apps/api build: Done
+apps/web build: vite v5.4.21 building for production...
+apps/web build: transforming...
+apps/web build: ✓ 176 modules transformed.
+apps/web build: rendering chunks...
+apps/web build: computing gzip size...
+apps/web build: dist/index.html                   0.82 kB │ gzip:   0.43 kB
+apps/web build: dist/assets/index-C-gE2epI.css   33.69 kB │ gzip:   7.61 kB
+apps/web build: dist/assets/index-xtD-fGww.js   356.75 kB │ gzip: 103.62 kB
+apps/web build: ✓ built in 985ms
+apps/web build: Done

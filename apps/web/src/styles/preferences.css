@@ -1,0 +1,92 @@
+.pref-pill {
+  position: fixed;
+  top: 16px;
+  right: 16px;
+  z-index: 120;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 8px 5px 5px;
+  border-radius: 999px;
+  min-height: 42px;
+}
+.pref-pill__theme {
+  display: inline-grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--text);
+  cursor: pointer;
+  transition: background var(--duration-fast) var(--ease-out), transform var(--duration-fast) var(--ease-out);
+}
+.pref-pill__theme:hover { background: var(--glass-2); }
+.pref-pill__theme:active { transform: scale(0.96); }
+.pref-pill__theme:focus-visible,
+.pref-pill__lang:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+.pref-pill__theme-icon {
+  display: inline-grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  transition: transform var(--duration-slow) var(--ease-spring);
+}
+.pref-pill__theme-icon svg { width: 18px; height: 18px; display: block; }
+.pref-pill__divider {
+  width: 1px;
+  height: 18px;
+  background: var(--line-strong);
+  flex: 0 0 auto;
+}
+.pref-pill__langs {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 2px;
+  padding: 2px;
+  min-width: 132px;
+}
+.pref-pill__lang {
+  position: relative;
+  z-index: 1;
+  min-width: 40px;
+  height: 28px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--muted);
+  font-family: var(--font-sans);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  transition: color var(--duration-fast) var(--ease-out);
+}
+.pref-pill__lang:hover { color: var(--text); }
+.pref-pill__lang.is-active { color: var(--text); }
+.pref-pill__thumb {
+  position: absolute;
+  top: 2px;
+  bottom: 2px;
+  left: 2px;
+  width: calc((100% - 4px) / 3);
+  border-radius: 999px;
+  background: var(--glass-2);
+  box-shadow: inset 0 1px 0 var(--hi), 0 1px 2px rgba(0,0,0,0.06);
+  transition: transform var(--duration-mid) var(--ease-spring);
+}
+
+@media (max-width: 760px) {
+  .pref-pill {
+    top: 10px;
+    right: 10px;
+    padding: 4px 6px 4px 4px;
+  }
+  .pref-pill__langs { min-width: 120px; }
+}

@@ -1,0 +1,27 @@
+.lm-logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  color: var(--text);
+  text-decoration: none;
+}
+
+.lm-logo--badge-only {
+  gap: 0;
+}
+
+.lm-logo__badge {
+  display: block;
+  flex: 0 0 auto;
+}
+
+.lm-logo__wordmark {
+  font-family: var(--font-display);
+  font-size: 18px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  line-height: 1;
+  white-space: nowrap;
+  color: var(--text);
+}

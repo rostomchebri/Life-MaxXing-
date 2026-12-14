@@ -1,0 +1,10 @@
+$ pnpm -r lint
+Scope: 5 of 6 workspace projects
+packages/shared lint$ eslint .
+packages/ui lint$ eslint .
+packages/ui lint: Done
+packages/shared lint: Done
+apps/api lint$ eslint .
+apps/web lint$ eslint .
+apps/api lint: Done
+apps/web lint: Done

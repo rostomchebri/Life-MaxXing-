@@ -1,0 +1,323 @@
+// Prisma schema for Life MaxXing
+// Phase 2 first-pass models per PROJECT_PLAN.md (fields/relations to be refined with migrations).
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum GoalModule {
+  WEALTH
+  FITNESS
+  TRAVEL
+  HABITS
+  GOALS
+}
+
+model User {
+  id              String    @id @default(cuid())
+  email           String    @unique
+  name            String?
+  passwordHash    String
+  emailVerifiedAt DateTime?
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  sessions          Session[]
+  emailVerification EmailVerification?
+  accounts          Account[]
+  netWorth          NetWorthSnapshot[]
+  transactions      Transaction[]
+  holdings          Holding[]
+  workouts          Workout[]
+  exercises         Exercise[]
+  bodyMetrics       BodyMetric[]
+  trips             Trip[]
+  countryVisits     CountryVisit[]
+  plannedTrips      PlannedTrip[]
+  habits            Habit[]
+  goals             Goal[]
+}
+
+model Session {
+  id        String   @id @default(cuid())
+  userId    String
+  tokenHash String   @unique
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([expiresAt])
+}
+
+// Only the hash of the emailed code is persisted. The row is replaced when a
+// new code is issued and deleted as soon as the address is verified.
+model EmailVerification {
+  id         String   @id @default(cuid())
+  userId     String   @unique
+  codeHash   String
+  expiresAt  DateTime
+  attempts   Int      @default(0)
+  lastSentAt DateTime
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([expiresAt])
+}
+
+// Wealth
+model Account {
+  id        String   @id @default(cuid())
+  userId    String
+  name      String
+  type      String
+  currency  String   @default("USD")
+  balance   Decimal  @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user         User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  transactions Transaction[]
+  holdings     Holding[]
+
+  @@index([userId])
+}
+
+model NetWorthSnapshot {
+  id        String   @id @default(cuid())
+  userId    String
+  date      DateTime
+  amount    Decimal
+  currency  String   @default("USD")
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, date])
+}
+
+model Transaction {
+  id          String   @id @default(cuid())
+  userId      String
+  accountId   String?
+  date        DateTime
+  amount      Decimal
+  currency    String   @default("USD")
+  category    String?
+  description String?
+  type        String // income | expense | transfer (refine later)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  user    User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  account Account? @relation(fields: [accountId], references: [id], onDelete: SetNull)
+
+  @@index([userId, date])
+  @@index([accountId])
+}
+
+model Holding {
+  id        String   @id @default(cuid())
+  userId    String
+  accountId String?
+  symbol    String
+  name      String?
+  quantity  Decimal
+  costBasis Decimal?
+  currency  String   @default("USD")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user    User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  account Account? @relation(fields: [accountId], references: [id], onDelete: SetNull)
+
+  @@index([userId])
+  @@index([accountId])
+}
+
+// Fitness
+model Exercise {
+  id        String   @id @default(cuid())
+  userId    String
+  name      String
+  category  String?
+  notes     String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  sets WorkoutSet[]
+
+  @@index([userId, name])
+}
+
+model Workout {
+  id        String   @id @default(cuid())
+  userId    String
+  date      DateTime
+  name      String?
+  notes     String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  sets WorkoutSet[]
+
+  @@index([userId, date])
+}
+
+model WorkoutSet {
+  id          String   @id @default(cuid())
+  workoutId   String
+  exerciseId  String
+  reps        Int?
+  weight      Decimal?
+  unit        String? // kg/lb
+  durationSec Int?
+  distance    Decimal?
+  notes       String?
+  createdAt   DateTime @default(now())
+
+  workout  Workout  @relation(fields: [workoutId], references: [id], onDelete: Cascade)
+  exercise Exercise @relation(fields: [exerciseId], references: [id], onDelete: Cascade)
+
+  @@index([workoutId])
+  @@index([exerciseId])
+}
+
+model BodyMetric {
+  id        String   @id @default(cuid())
+  userId    String
+  date      DateTime
+  type      String // weight, body_fat, etc.
+  value     Decimal
+  unit      String
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, type, date])
+}
+
+// Travel
+model Trip {
+  id        String    @id @default(cuid())
+  userId    String
+  name      String
+  startDate DateTime?
+  endDate   DateTime?
+  notes     String?
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+
+  user   User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  visits CountryVisit[]
+
+  @@index([userId, startDate])
+}
+
+model CountryVisit {
+  id        String    @id @default(cuid())
+  userId    String
+  tripId    String?
+  country   String
+  city      String?
+  visitedAt DateTime?
+  notes     String?
+  createdAt DateTime  @default(now())
+
+  user User  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  trip Trip? @relation(fields: [tripId], references: [id], onDelete: SetNull)
+
+  @@index([userId, country])
+  @@index([tripId])
+}
+
+model PlannedTrip {
+  id          String    @id @default(cuid())
+  userId      String
+  destination String
+  startDate   DateTime?
+  endDate     DateTime?
+  notes       String?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, startDate])
+}
+
+// Habits
+model Habit {
+  id          String   @id @default(cuid())
+  userId      String
+  name        String
+  description String?
+  color       String?
+  active      Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  user User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  logs HabitLog[]
+
+  @@index([userId, active])
+}
+
+model HabitLog {
+  id        String   @id @default(cuid())
+  habitId   String
+  date      DateTime
+  completed Boolean  @default(true)
+  note      String?
+  createdAt DateTime @default(now())
+
+  habit Habit @relation(fields: [habitId], references: [id], onDelete: Cascade)
+
+  @@unique([habitId, date])
+  @@index([habitId, date])
+}
+
+// Goals
+model Goal {
+  id             String      @id @default(cuid())
+  userId         String
+  title          String
+  description    String?
+  targetDate     DateTime?
+  status         String      @default("active")
+  linkedModule   GoalModule?
+  linkedEntityId String?
+  createdAt      DateTime    @default(now())
+  updatedAt      DateTime    @updatedAt
+
+  user       User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  milestones Milestone[]
+
+  @@index([userId, status])
+}
+
+model Milestone {
+  id          String    @id @default(cuid())
+  goalId      String
+  title       String
+  completed   Boolean   @default(false)
+  completedAt DateTime?
+  dueDate     DateTime?
+  sortOrder   Int       @default(0)
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  goal Goal @relation(fields: [goalId], references: [id], onDelete: Cascade)
+
+  @@index([goalId, sortOrder])
+}

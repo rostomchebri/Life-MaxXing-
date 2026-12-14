@@ -1,0 +1,32 @@
+$ pnpm --filter @life-maxxing/shared build && pnpm -r test
+$ node -e "import('node:fs').then((fs) => fs.rmSync('dist', { recursive: true, force: true }))" && tsc -p tsconfig.build.json
+Scope: 5 of 6 workspace projects
+packages/ui test$ vitest run --passWithNoTests
+packages/shared test$ vitest run --passWithNoTests
+packages/ui test:  RUN  v2.1.9 /Users/macbook/Desktop/Life MaxXing/packages/ui
+packages/shared test:  RUN  v2.1.9 /Users/macbook/Desktop/Life MaxXing/packages/shared
+packages/ui test: include: **/*.{test,spec}.?(c|m)[jt]s?(x)
+packages/ui test: exclude:  **/node_modules/**, **/dist/**, **/cypress/**, **/.{idea,git,cache,output,temp}/**, **/{karma,rollup,webpack,vite,vitest,jest,ava,babel,nyc,cypress,tsup,build,eslint,prettier}.config.*
+packages/ui test: No test files found, exiting with code 0
+packages/ui test: Done
+packages/shared test:  ✓ src/schemas/schemas.test.ts (5 tests) 4ms
+packages/shared test:  Test Files  1 passed (1)
+packages/shared test:       Tests  5 passed (5)
+packages/shared test:    Start at  19:27:47
+packages/shared test:    Duration  357ms (transform 48ms, setup 0ms, collect 66ms, tests 4ms, environment 0ms, prepare 58ms)
+packages/shared test: Done
+apps/api test$ vitest run --passWithNoTests
+apps/web test$ vitest run --passWithNoTests
+apps/api test:  RUN  v2.1.9 /Users/macbook/Desktop/Life MaxXing/apps/api
+apps/web test:  RUN  v2.1.9 /Users/macbook/Desktop/Life MaxXing/apps/web
+apps/web test: include: **/*.{test,spec}.?(c|m)[jt]s?(x)
+apps/web test: exclude:  **/node_modules/**, **/dist/**, **/cypress/**, **/.{idea,git,cache,output,temp}/**, **/{karma,rollup,webpack,vite,vitest,jest,ava,babel,nyc,cypress,tsup,build,eslint,prettier}.config.*
+apps/web test: No test files found, exiting with code 0
+apps/web test: Done
+apps/api test:  ✓ src/test/api.integration.test.ts (8 tests) 1126ms
+apps/api test:  ✓ src/test/dashboard.integration.test.ts (9 tests) 871ms
+apps/api test:  Test Files  2 passed (2)
+apps/api test:       Tests  17 passed (17)
+apps/api test:    Start at  19:27:48
+apps/api test:    Duration  2.29s (transform 84ms, setup 0ms, collect 47ms, tests 2.00s, environment 0ms, prepare 69ms)
+apps/api test: Done

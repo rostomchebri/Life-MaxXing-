@@ -1,0 +1,10 @@
+{
+  "extends": "@life-maxxing/config/tsconfig/node",
+  "compilerOptions": {
+    "module": "NodeNext",
+    "moduleResolution": "NodeNext",
+    "rootDir": "src",
+    "outDir": "dist"
+  },
+  "include": ["src"]
+}
